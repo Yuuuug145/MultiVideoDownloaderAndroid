@@ -1,0 +1,44 @@
+
+name: Gerar APK Android
+
+on:
+  workflow_dispatch:
+  push:
+    paths:
+      - 'MultiVideoDownloaderAndroid_source.zip'
+      - '.github/workflows/build-apk.yml'
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Baixar projeto
+        uses: actions/checkout@v4
+
+      - name: Configurar Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Configurar Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Extrair projeto
+        run: |
+          mkdir project
+          unzip -q MultiVideoDownloaderAndroid_source.zip -d project
+
+      - name: Compilar APK
+        run: |
+          cd project/MultiVideoDownloaderAndroid
+          gradle assembleDebug
+
+      - name: Disponibilizar APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: MultiVideoDownloader-APK
+          path: project/MultiVideoDownloaderAndroid/app/build/outputs/apk/debug/app-debug.apk
